@@ -41,7 +41,7 @@ dependencies:
   # One-shot device location for Nearby "use my location" (opt-in).
   geolocator: ^14.1.2
   # FIND-4 overhead map: Google when keyed; OSM flutter_map soft-fail.
-  google_maps_flutter: ^2.19.0
+  google_maps_flutter: ^2.20.1
   flutter_map: ^8.1.1
   latlong2: ^0.10.1
   file_picker: ^13.4.1
