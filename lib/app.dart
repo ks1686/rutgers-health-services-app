@@ -153,7 +153,7 @@ class _CwcAppState extends State<CwcApp> {
   Widget build(BuildContext context) {
     if (_booting) {
       return MaterialApp(
-        title: 'CWC Health App',
+        title: 'Health Compass',
         debugShowCheckedModeBanner: false,
         theme: buildCwcTheme(),
         home: const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -161,7 +161,7 @@ class _CwcAppState extends State<CwcApp> {
     }
     return MaterialApp(
       navigatorObservers: [_healthRoutes],
-      title: 'CWC Health App',
+      title: 'Health Compass',
       debugShowCheckedModeBanner: false,
       theme: buildCwcTheme(),
       // Wrap every route (including pushed forms / wallet) in HealthScope.
