@@ -26,7 +26,7 @@
          stay on this phone, as the privacy pages promise, so none of it goes
          to Google backup or a device-to-device transfer. -->
     <application
-        android:label="CWC Health App"
+        android:label="Health Compass"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
