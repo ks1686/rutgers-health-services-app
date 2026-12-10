@@ -42,7 +42,7 @@ dependencies:
   geolocator: ^14.1.2
   # FIND-4 overhead map: Google when keyed; OSM flutter_map soft-fail.
   google_maps_flutter: ^2.19.0
-  flutter_map: ^8.1.1
+  flutter_map: ^8.4.0
   latlong2: ^0.10.1
   file_picker: ^13.4.1
   # On-device My Health reminders only. No server push.
