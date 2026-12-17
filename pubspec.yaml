@@ -31,7 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  http: ^1.2.2
+  http: ^1.7.0
   # PBKDF2 for the My Health PIN (H5). Already in the lock file via http.
   crypto: ^3.0.8
   url_launcher: ^6.3.3
