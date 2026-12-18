@@ -22,6 +22,7 @@ class HelpNowAction {
     this.section = HelpNowSection.additional,
     this.callUri,
     this.textUri,
+    this.crisisLine = false,
   });
 
   final String label;
@@ -34,6 +35,9 @@ class HelpNowAction {
 
   /// `sms:` URI. Opens the message composer with the number filled in.
   final Uri? textUri;
+
+  /// 911 or 988. See `HelpNowConfig.crisisCalls`.
+  final bool crisisLine;
 }
 
 enum HelpNowSection { emergency, additional }
@@ -55,6 +59,7 @@ final _nineOneOne = HelpNowAction(
   style: HelpNowStyle.emergencyFilled,
   section: HelpNowSection.emergency,
   callUri: Uri(scheme: 'tel', path: '911'),
+  crisisLine: true,
 );
 
 final _callNineEightEight = HelpNowAction(
@@ -62,6 +67,7 @@ final _callNineEightEight = HelpNowAction(
   detail: 'Suicide & Crisis Lifeline — 24/7',
   style: HelpNowStyle.primaryFilled,
   callUri: Uri(scheme: 'tel', path: '988'),
+  crisisLine: true,
 );
 
 final _textNineEightEight = HelpNowAction(
@@ -69,6 +75,7 @@ final _textNineEightEight = HelpNowAction(
   detail: 'Suicide & Crisis Lifeline — 24/7',
   style: HelpNowStyle.primaryFilled,
   textUri: Uri(scheme: 'sms', path: '988'),
+  crisisLine: true,
 );
 
 final _poison = HelpNowAction(
