@@ -9,6 +9,7 @@ import '../../theme/cwc_theme.dart';
 import '../../widgets/link_launcher.dart';
 import '../my_health/data/emergency_card.dart';
 import '../my_health/visible_health.dart';
+import 'calling_off_dialog.dart';
 import 'help_now_actions.dart';
 import 'help_now_config.dart';
 
@@ -88,6 +89,10 @@ class _HelpNowScreenState extends State<HelpNowScreen> {
   /// `tel:` URI is ACTION_DIAL: nothing is placed until the person presses
   /// call, which is why the app needs no CALL_PHONE permission.
   void _onAction(HelpNowAction action) {
+    if (!_config.canLaunch(crisisLine: action.crisisLine)) {
+      showCallingOffDialog(context, crisisLine: action.crisisLine);
+      return;
+    }
     final uri = action.callUri ?? action.textUri;
     if (uri == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -135,11 +140,15 @@ class _HelpNowScreenState extends State<HelpNowScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            _config.liveCalls
-                ? 'One tap opens the phone number, filled in. You place the '
-                      'call yourself. This app never dials for you.'
-                : 'One tap to reach support. Calling is turned off in this '
-                      'build.',
+            !_config.liveCalls
+                ? 'One tap to reach support. Calling is turned off in this '
+                      'build.'
+                : !_config.crisisCalls
+                ? 'This is a test version. The 911 and 988 buttons do not '
+                      'open your phone. The other lines open the number, '
+                      'filled in, and you place the call yourself.'
+                : 'One tap opens the phone number, filled in. You place the '
+                      'call yourself. This app never dials for you.',
             style: const TextStyle(
               color: CwcColors.sub,
               height: 1.4,
@@ -161,6 +170,7 @@ class _HelpNowScreenState extends State<HelpNowScreen> {
             _HelpActionButton(
               action: action,
               onPressed: () => _onAction(action),
+              opensPhone: _config.canLaunch(crisisLine: action.crisisLine),
             ),
             const SizedBox(height: 12),
           ],
@@ -171,6 +181,7 @@ class _HelpNowScreenState extends State<HelpNowScreen> {
             _HelpActionButton(
               action: action,
               onPressed: () => _onAction(action),
+              opensPhone: _config.canLaunch(crisisLine: action.crisisLine),
             ),
             const SizedBox(height: 12),
           ],
@@ -264,7 +275,10 @@ class _EmergencyCardBlock extends StatelessWidget {
 }
 
 /// Spoken name for a Help Now row. Visible text stays the same.
-String helpNowSemanticsLabel(HelpNowAction action) {
+String helpNowSemanticsLabel(HelpNowAction action, {bool opensPhone = true}) {
+  if (!opensPhone && (action.callUri != null || action.textUri != null)) {
+    return '${action.label}. Calling is off in this test app.';
+  }
   if (action.label == '911 Emergency') {
     return 'Call 911, emergency. Opens your phone dialer.';
   }
@@ -281,10 +295,15 @@ String helpNowSemanticsLabel(HelpNowAction action) {
 }
 
 class _HelpActionButton extends StatelessWidget {
-  const _HelpActionButton({required this.action, required this.onPressed});
+  const _HelpActionButton({
+    required this.action,
+    required this.onPressed,
+    this.opensPhone = true,
+  });
 
   final HelpNowAction action;
   final VoidCallback onPressed;
+  final bool opensPhone;
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +387,7 @@ class _HelpActionButton extends StatelessWidget {
     }
     return Semantics(
       button: true,
-      label: helpNowSemanticsLabel(action),
+      label: helpNowSemanticsLabel(action, opensPhone: opensPhone),
       excludeSemantics: true,
       child: button,
     );

@@ -27,6 +27,7 @@ void main() {
   test('calling is on by default and unconfirmed rows are off', () {
     final config = HelpNowConfig.fromEnvironment();
     expect(config.liveCalls, isTrue);
+    expect(config.crisisCalls, isTrue);
     expect(config.showUnconfirmedRows, isFalse);
   });
 
@@ -119,6 +120,69 @@ void main() {
     await tester.tap(find.text('ReachNJ'));
     await tester.pumpAndSettle();
     expect(launched.single, Uri(scheme: 'tel', path: '18447322465'));
+  });
+
+  testWidgets('crisis calls off blocks 911 and 988 but not other lines', (
+    tester,
+  ) async {
+    final launched = <Uri>[];
+    await pumpHelpNow(
+      tester,
+      HelpNowScreen(
+        config: const HelpNowConfig(crisisCalls: false),
+        launcher: (uri) async {
+          launched.add(uri);
+          return true;
+        },
+      ),
+    );
+    expect(find.textContaining('This is a test version'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('911 Emergency. Calling is off in this test app.'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Call Poison Control. Opens your phone dialer.'),
+      findsOneWidget,
+    );
+
+    for (final label in ['911 Emergency', 'Call 988', 'Text 988']) {
+      await tester.scrollUntilVisible(find.text(label), 200);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text('Calling is off in this test app'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+    expect(launched, isEmpty);
+
+    await tester.scrollUntilVisible(find.text('Poison Control'), 300);
+    await tester.tap(find.text('Poison Control'));
+    await tester.pumpAndSettle();
+    expect(launched.single, Uri(scheme: 'tel', path: '18002221222'));
+  });
+
+  testWidgets('HELP_NOW_LIVE off opens no line at all', (tester) async {
+    final launched = <Uri>[];
+    await pumpHelpNow(
+      tester,
+      HelpNowScreen(
+        config: const HelpNowConfig(liveCalls: false),
+        launcher: (uri) async {
+          launched.add(uri);
+          return true;
+        },
+      ),
+    );
+
+    for (final label in ['911 Emergency', 'Poison Control']) {
+      await tester.scrollUntilVisible(find.text(label), 300);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+    expect(launched, isEmpty);
   });
 
   testWidgets('revealing unconfirmed rows still cannot dial them', (

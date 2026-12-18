@@ -3,6 +3,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../theme/cwc_theme.dart';
 import '../../widgets/link_launcher.dart';
+import '../help_now/calling_off_dialog.dart';
+import '../help_now/help_now_config.dart';
 import '../more/using_this_app_page.dart';
 
 /// Care warning shown at the start of every process (#19).
@@ -13,12 +15,19 @@ class DisclaimerScreen extends StatelessWidget {
     super.key,
     required this.onAcknowledged,
     this.launcher,
+    this.config,
   });
 
   final VoidCallback onAcknowledged;
   final LinkLauncher? launcher;
+  final HelpNowConfig? config;
 
   Future<void> _call(BuildContext context, String number) async {
+    final calls = config ?? HelpNowConfig.fromEnvironment();
+    if (!calls.canLaunch(crisisLine: true)) {
+      await showCallingOffDialog(context, crisisLine: true);
+      return;
+    }
     final open = launcher ?? _launchExternal;
     var opened = false;
     try {
